@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createPhotoGesture,updatePhotoGesture} from '../src/photoGesture.ts';
+const input={rightHand:true,pinchRatio:.2,indexReach:.8,x:.5,now:0};
+const frame=(s,overrides={})=>updatePhotoGesture(s,{...input,...overrides});
+const activate=s=>{frame(s);frame(s,{now:80});assert.equal(frame(s,{now:160}),'open')};
+test('捏合连续三帧才打开，保持不反复打开',()=>{const s=createPhotoGesture();assert.equal(frame(s),null);assert.equal(frame(s),null);assert.equal(frame(s),'open');assert.equal(frame(s),null)});
+test('左手与握拳不触发',()=>{const s=createPhotoGesture();for(let i=0;i<5;i++){assert.equal(frame(s,{rightHand:false}),null);assert.equal(frame(s,{indexReach:.3}),null)}assert.equal(s.active,false)});
+test('镜像横移按方向切图，阈值和冷却阻止连跳',()=>{const s=createPhotoGesture();activate(s);assert.equal(frame(s,{x:.6,now:900}),null);assert.equal(frame(s,{x:.7,now:900}),'next');assert.equal(frame(s,{x:.9,now:1000}),null);assert.equal(frame(s,{x:.7,now:1700}),null);assert.equal(frame(s,{x:.4,now:1800}),'previous')});
+test('松开或丢手后重置，再次捏合只重新打开',()=>{const s=createPhotoGesture();activate(s);assert.equal(frame(s,{rightHand:false}),null);activate(s);frame(s,{pinchRatio:.6});assert.equal(s.active,false);activate(s)});
+test('迟滞容忍轻微指尖抖动，但未激活时不接受模糊捏合',()=>{const s=createPhotoGesture();for(let i=0;i<4;i++)assert.equal(frame(s,{pinchRatio:.4}),null);activate(s);frame(s,{pinchRatio:.4,now:300});assert.equal(s.active,true);frame(s,{pinchRatio:.5});assert.equal(s.active,false)});

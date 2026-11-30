@@ -33,6 +33,8 @@ jobs:
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d
       - name: 安装依赖
         run: npm ci
+      - name: 验证照片手势逻辑
+        run: npm test
       - name: 构建网站
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
