@@ -17,13 +17,13 @@ export function Snow({reduced,inside=true}:{reduced:boolean;inside?:boolean}){
 export function Pedestal(){
  const ornaments=useMemo(()=>Array.from({length:48},(_,i)=>{const a=i/48*Math.PI*2;return [Math.cos(a)*4.78,-5.02,Math.sin(a)*4.78] as [number,number,number]}),[]);
  return <group>
-  <mesh position={[0,-4.42,0]}><cylinderGeometry args={[4.72,4.8,.18,96]}/><meshStandardMaterial color="#e6f3ff" roughness={.65}/></mesh>
+  <mesh position={[0,-4.42,0]}><cylinderGeometry args={[4.72,4.8,.18,96]}/><meshStandardMaterial color="#6a798a" roughness={.65}/></mesh>
   <mesh position={[0,-4.68,0]}><cylinderGeometry args={[4.8,4.7,.36,96]}/><meshStandardMaterial color="#8f592c" metalness={.8} roughness={.24}/></mesh>
   <mesh position={[0,-5.02,0]}><cylinderGeometry args={[4.7,4.84,.45,96]}/><meshStandardMaterial color="#49221b" metalness={.5} roughness={.3}/></mesh>
   <mesh position={[0,-5.37,0]}><cylinderGeometry args={[4.84,5.02,.24,96]}/><meshStandardMaterial color="#a47c42" metalness={.85} roughness={.22}/></mesh>
   {[-4.52,-4.82,-5.27,-5.5].map((y,i)=><mesh key={y} position={[0,y,0]} rotation={[Math.PI/2,0,0]}><torusGeometry args={[i===3?4.98:4.78,.055,8,96]}/><meshStandardMaterial color="#dfbe7e" metalness={.85} roughness={.2}/></mesh>)}
   {ornaments.map((p,i)=><mesh key={i} position={p} rotation={[0,-i/48*Math.PI*2,Math.PI/4]}><octahedronGeometry args={[.12]}/><meshStandardMaterial color="#d2a463" metalness={.7} roughness={.3}/></mesh>)}
-  <mesh position={[0,-4.34,0]} scale={[4.6,.17,4.6]}><sphereGeometry args={[1,64,32]}/><meshStandardMaterial color="#e2eeff" roughness={.8}/></mesh>
+  <mesh position={[0,-4.34,0]} scale={[4.6,.17,4.6]}><sphereGeometry args={[1,64,32]}/><meshStandardMaterial color="#6a798a" roughness={.8}/></mesh>
  </group>
 }
 

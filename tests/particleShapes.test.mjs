@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createShapes,morphProgress,photoAnchor} from '../src/particleShapes.ts';
+import {shapeForGestureMode,gestureSceneBindings,bindSceneGesture} from '../src/gestureSceneBindings.ts';
+test('四种形态均有完整有限坐标，树为高6半径2.2的分层螺旋',()=>{const d=createShapes(12000,()=>.5);for(const positions of Object.values(d.shapes)){assert.equal(positions.length,36000);assert.ok(positions.every(Number.isFinite))}const tree=d.shapes.TREE;let min=Infinity,max=-Infinity;for(let i=0;i<12000;i++){const y=tree[i*3+1];min=Math.min(min,y);max=Math.max(max,y);assert.ok(Math.hypot(tree[i*3],tree[i*3+2])<=2.201)}assert.ok(Math.abs(max-min-6)<.001);assert.equal(d.band.reduce((a,b)=>a+b,0),1500)});
+test('插值起止、逐粒子延迟、减少动态效果与中途切换连续性',()=>{assert.equal(morphProgress(0,.5),0);assert.equal(morphProgress(2,1),1);assert.equal(morphProgress(.2,1),0);assert.equal(morphProgress(0,1,true),1);const a=2,b=8,t=morphProgress(.9,.3);const snapshot=a+(b-a)*t;assert.equal(snapshot+(12-snapshot)*morphProgress(0,.3),snapshot)});
+test('复用手势状态出口，张手映射云、握拳映射树，照片出口不变',()=>{assert.equal(shapeForGestureMode('CHAOS'),'CLOUD');assert.equal(shapeForGestureMode('FORMED'),'TREE');assert.equal(gestureSceneBindings.pinch,'FOCUS_PHOTO');assert.equal(gestureSceneBindings.release,'RETURN_PHOTO')});
+
+test('21张照片在四种形态中均有独立锚点，花环圆心保持空心',()=>{for(const shape of ['TREE','CLOUD','WREATH','HEART']){const anchors=Array.from({length:21},(_,i)=>photoAnchor(shape,i,21));assert.equal(new Set(anchors.map(p=>p.join(','))).size,21);assert.ok(anchors.flat().every(Number.isFinite));if(shape==='WREATH')for(const p of anchors)assert.ok(Math.abs(Math.hypot(p[0],p[1])-4.45)<1e-6)}});
+test('模拟手势通过绑定接口触发形态、聚焦、归位和切图',()=>{const events=[];const actions={shape:s=>events.push(s),photo:()=>events.push('focus'),release:()=>events.push('return'),next:()=>events.push('next')};for(const g of ['openPalm','pinch','release','fist','leftPalmWave'])bindSceneGesture(g,actions);assert.deepEqual(events,['CLOUD','focus','return','TREE','next'])});

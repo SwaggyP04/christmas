@@ -1,0 +1,8 @@
+node_modules
+.npm-cache
+.temp
+dist
+outputs/
+public/vision/
+*.tsbuildinfo
+.openai/*.tar.gz
