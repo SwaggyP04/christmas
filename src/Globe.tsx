@@ -8,10 +8,10 @@ export function Glass(){return <mesh renderOrder={5}><sphereGeometry args={[6.5,
 
 export function Snow({reduced,inside=true}:{reduced:boolean;inside?:boolean}){
  const ref=useRef<THREE.Points>(null);
- const data=useMemo(()=>{const a=new Float32Array((inside?650:450)*3);for(let i=0;i<a.length;i+=3){const p=new THREE.Vector3().randomDirection().multiplyScalar(Math.cbrt(Math.random())*(inside?6.1:24));if(inside){p.x*=.7;p.z*=.7}p.y=Math.max(inside?-4.1:-10,p.y);a.set(p.toArray(),i)}return a},[inside]);
+ const data=useMemo(()=>{const a=new Float32Array((inside?220:160)*3);for(let i=0;i<a.length;i+=3){const p=new THREE.Vector3().randomDirection().multiplyScalar(Math.cbrt(Math.random())*(inside?6.1:24));if(inside){p.x*=.7;p.z*=.7}p.y=Math.max(inside?-4.1:-10,p.y);a.set(p.toArray(),i)}return a},[inside]);
  const positions=useMemo(()=>data.slice(),[data]);
  useFrame((state)=>{if(!ref.current||reduced)return;const attribute=ref.current.geometry.attributes.position;for(let i=0;i<data.length;i+=3){const lower=inside?-4.1:-10,span=inside?Math.sqrt(Math.max(0,37.21-data[i]*data[i]-data[i+2]*data[i+2]))-lower:26;positions[i]=data[i]+Math.sin(state.clock.elapsedTime*.3+i)*.045;positions[i+1]=lower+((data[i+1]-lower-state.clock.elapsedTime*(.16+i%5*.035))%span+span)%span;positions[i+2]=data[i+2]}attribute.needsUpdate=true});
- return <points ref={ref}><bufferGeometry><bufferAttribute attach="attributes-position" args={[positions,3]}/></bufferGeometry><pointsMaterial color={inside?'#e2f4ff':'#8cbddd'} size={inside?.035:.045} transparent opacity={inside?.8:.55} depthWrite={false} sizeAttenuation/></points>
+ return <points ref={ref}><bufferGeometry><bufferAttribute attach="attributes-position" args={[positions,3]}/></bufferGeometry><pointsMaterial onBeforeCompile={shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n float snowRadius=length(gl_PointCoord-0.5); if(snowRadius>0.5) discard;');}} color={inside?'#e2f4ff':'#8cbddd'} size={inside?.017:.025} transparent opacity={inside?.5:.35} depthWrite={false} sizeAttenuation/></points>
 }
 
 export function Pedestal(){
