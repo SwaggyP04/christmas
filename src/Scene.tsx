@@ -22,7 +22,7 @@ function coordinates(count:number, surface=false){
 }
 const vertex=`attribute vec3 chaos; attribute float seed; uniform float progress; uniform float time; uniform float pixelRatio; varying float vSeed;
 void main(){vSeed=seed; vec3 p=mix(position,chaos,progress); p.x+=sin(time*.6+seed*40.)*.035; vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv; gl_PointSize=min(4.,(.65+seed*.9)*pixelRatio*16./-mv.z);}`;
-const fragment=`varying float vSeed; void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;vec3 green=mix(vec3(.012,.07,.035),vec3(.045,.24,.11),vSeed);vec3 gold=vec3(1.8,1.15,.38);gl_FragColor=vec4(vSeed>.994?gold:green,(1.-smoothstep(.15,.5,d))*.95);}`;
+const fragment=`varying float vSeed; void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;vec3 pink=mix(vec3(.24,.035,.09),vec3(.85,.28,.46),vSeed);vec3 gold=vec3(1.8,1.15,.38);gl_FragColor=vec4(vSeed>.994?gold:pink,(1.-smoothstep(.15,.5,d))*.95);}`;
 function Foliage({mode,reduced}:{mode:Mode;reduced:boolean}){
   const material=useRef<THREE.ShaderMaterial>(null);
   const data=useMemo(()=>{const d=coordinates(26000);return {...d,seeds:Float32Array.from({length:26000},()=>Math.random())}},[]);
